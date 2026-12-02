@@ -457,9 +457,22 @@ export class DataSourceInfrastructure {
     return metrics;
   }
 
+  /**
+   * Returns the rollup in seconds for infrastructure metric queries. The rollup selected by the user
+   * (stored in ms in target.timeInterval) must be honored, otherwise the rollup would change with every
+   * zoom level. Only if no valid selection exists, a default derived from the window size is used.
+   */
+  getRollupInSeconds(target: InstanaQuery, windowSize: number): number {
+    const selectedRollupMs = parseInt(target.timeInterval?.key, 10);
+    if (selectedRollupMs > 0) {
+      return selectedRollupMs / 1000;
+    }
+    return parseInt(getDefaultChartGranularity(windowSize).key, 10);
+  }
+
   async fetchSnapshotsForTarget(target: InstanaQuery, timeFilter: TimeFilter) {
     const windowSize = getWindowSize(timeFilter);
-    target.timeInterval = getDefaultChartGranularity(windowSize);
+    const rollup = this.getRollupInSeconds(target, windowSize);
 
     const selectedSnapshotId = target.selectedEntity?.key;
     if (selectedSnapshotId && target.metricCategory.key !== INFRASTRUCTURE_ANALYZE) {
@@ -468,7 +481,7 @@ export class DataSourceInfrastructure {
         snapshotIds: [selectedSnapshotId],
         timeFrame: {
           to: timeFilter.to,
-          windowSize: atLeastGranularity(windowSize, target.timeInterval.key),
+          windowSize: atLeastGranularity(windowSize, rollup),
         },
       };
 
@@ -499,7 +512,7 @@ export class DataSourceInfrastructure {
       `/api/infrastructure-monitoring/snapshots` +
       `?plugin=${target.entityType.key}` +
       `&size=100` +
-      `&windowSize=${atLeastGranularity(windowSize, target.timeInterval.key)}` +
+      `&windowSize=${atLeastGranularity(windowSize, rollup)}` +
       `&to=${timeFilter.to}` +
       `&offline=${this.instanaOptions.showOffline}`;
 
@@ -516,7 +529,7 @@ export class DataSourceInfrastructure {
           snapshotIds,
           timeFrame: {
             to: timeFilter.to,
-            windowSize: atLeastGranularity(windowSize, target.timeInterval.key),
+            windowSize: atLeastGranularity(windowSize, rollup),
           },
         };
 
@@ -572,7 +585,7 @@ export class DataSourceInfrastructure {
 
   fetchMetricsForSnapshot(target: InstanaQuery, snapshotIds: string[], timeFilter: TimeFilter, metric: any) {
     const windowSize = getWindowSize(timeFilter);
-    target.timeInterval = getDefaultChartGranularity(windowSize);
+    const rollup = this.getRollupInSeconds(target, windowSize);
 
     const metricKey = metric.key || metric.value;
 
@@ -580,11 +593,11 @@ export class DataSourceInfrastructure {
       metrics: [metricKey],
       query: target.entityQuery,
       plugin: target.entityType.key,
-      rollup: target.timeInterval.key,
+      rollup,
       snapshotIds,
       timeFrame: {
         to: timeFilter.to,
-        windowSize: atLeastGranularity(windowSize, target.timeInterval.key),
+        windowSize: atLeastGranularity(windowSize, rollup),
       },
     };
 
