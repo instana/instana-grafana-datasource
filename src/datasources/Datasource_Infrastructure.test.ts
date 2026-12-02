@@ -164,6 +164,7 @@ describe('Given an infrastructure datasource', () => {
     const windowSize = getWindowSize(timeFilter);
     target.entityType = { key: 'someKey' };
     target.entityQuery = 'java';
+    const rollup = dataSourceInfrastructure.getRollupInSeconds(target, windowSize);
 
     const snapshotA = { snapshotId: 'A', host: 'Stans-Macbook-Pro', label: 'label for A' };
     const snapshotB = { snapshotId: 'B', host: '', label: 'label for B' };
@@ -195,7 +196,7 @@ describe('Given an infrastructure datasource', () => {
           endpoint ===
           `/api/infrastructure-monitoring/snapshots?plugin=${target.entityType.key}` +
             `&size=100` +
-            `&windowSize=${atLeastGranularity(windowSize, target.timeInterval.key)}` +
+            `&windowSize=${atLeastGranularity(windowSize, rollup)}` +
             `&to=${timeFilter.to}&offline=${instanaOptions.showOffline}`
         ) {
           return Promise.resolve(contexts);
@@ -253,7 +254,7 @@ describe('Given an infrastructure datasource', () => {
           snapshotIds: ['snapshot-123'],
           timeFrame: {
             to: timeFilter.to,
-            windowSize: atLeastGranularity(windowSize, target.timeInterval.key),
+            windowSize: atLeastGranularity(windowSize, rollup),
           },
         }
       );
@@ -279,6 +280,47 @@ describe('Given an infrastructure datasource', () => {
           snapshotIds: ['crIRuntimePlatform'],
         })
       );
+    });
+  });
+
+  describe('when determining the rollup for metric requests', () => {
+    const windowSize = 6 * 60 * 60 * 1000;
+
+    it('should use the rollup selected by the user (ms) converted to seconds', () => {
+      const target = buildTestTarget();
+      target.timeInterval = { key: '60000', label: '1min' };
+      expect(dataSourceInfrastructure.getRollupInSeconds(target, windowSize)).toEqual(60);
+    });
+
+    it('should keep the selected rollup independent of the window size (zoom in/out)', () => {
+      const target = buildTestTarget();
+      target.timeInterval = { key: '60000', label: '1min' };
+      const zoomedIn = dataSourceInfrastructure.getRollupInSeconds(target, 10 * 60 * 1000);
+      const zoomedOut = dataSourceInfrastructure.getRollupInSeconds(target, 30 * 24 * 60 * 60 * 1000);
+      expect(zoomedIn).toEqual(60);
+      expect(zoomedOut).toEqual(60);
+    });
+
+    it('should fall back to a default derived from the window size if no rollup is selected', () => {
+      const target = buildTestTarget();
+      target.timeInterval = {};
+      expect(dataSourceInfrastructure.getRollupInSeconds(target, windowSize)).toBeGreaterThan(0);
+    });
+
+    it('should send the selected rollup and not override the target', async () => {
+      const target = buildTestTarget();
+      target.entityType = { key: 'someKey' };
+      target.timeInterval = { key: '300000', label: '5min' };
+      postRequestSpy.mockResolvedValue({ data: { items: [] } } as any);
+
+      await dataSourceInfrastructure.fetchMetricsForSnapshot(target, ['A'], buildTimeFilter(), { key: 'm' });
+
+      expect(postRequestSpy).toHaveBeenCalledWith(
+        dataSourceInfrastructure.instanaOptions,
+        expect.stringContaining('/api/infrastructure-monitoring/metrics'),
+        expect.objectContaining({ rollup: 300 })
+      );
+      expect(target.timeInterval.key).toEqual('300000');
     });
   });
 
