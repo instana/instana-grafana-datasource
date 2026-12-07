@@ -1,8 +1,5 @@
 # Changelog
 
-## 5.2.1 - 2026-12-02
-- Fix: Fixed the rollup not staying consistent when zooming in and out in the Infrastructure built-in and custom metric categories.
-
 ## 5.2.0 - 2026-09-08
 - New Feature: Added Instana Events query support as a new metric category.
 - New Feature: Added Traces & Calls support as a new metric category.

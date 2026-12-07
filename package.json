@@ -1,6 +1,6 @@
 {
   "name": "instana-datasource",
-  "version": "5.2.1",
+  "version": "5.2.0",
   "description": "Instana Data Source for Grafana",
   "scripts": {
     "build": "webpack -c ./.config/webpack/webpack.config.ts --env production",
@@ -50,7 +50,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "fork-ts-checker-webpack-plugin": "^9.0.2",
-    "glob": "^14.0.6",
+    "glob": "^11.0.0",
     "identity-obj-proxy": "3.0.0",
     "imports-loader": "^5.0.0",
     "intersection-observer": "^0.12.2",
@@ -81,18 +81,14 @@
     "react-dom": "^18.2.0"
   },
   "resolutions": {
-    "**/react-router-dom-v5-compat/react-router": "^7.18.3",
     "@babel/traverse": "^7.29.7",
     "axios": "^1.20.0",
     "brace-expansion": "^1.1.21",
     "browserslist": "^4.29.3",
-    "cross-spawn": "^7.1.0",
-    "dompurify": "^3.4.17",
-    "fast-uri": "^4.2.3",
+    "dompurify": "^3.4.16",
+    "fast-uri": "^4.2.1",
     "flatted": "^3.3.1",
-    "follow-redirects": "^1.16.2",
-    "glob": "^14.0.6",
-    "i18next": "^26.3.4",
+    "follow-redirects": "^1.16.1",
     "js-cookie": "^3.0.7",
     "js-yaml": "^4.3.2",
     "json5": "^2.2.3",
@@ -102,13 +98,9 @@
     "picomatch": "^4.0.5",
     "postcss": "^8.5.23",
     "postcss-selector-parser": "^7.1.6",
-    "qs": "^6.16.1",
+    "qs": "^6.16.0",
     "semver": "^7.8.5",
-    "serialize-javascript": "^7.1.3",
-    "source-map-js": "^1.2.2",
-    "terser": "^5.51.3",
-    "websocket-driver": "^0.8.1",
-    "ws": "^8.23.0",
-    "zod": "^4.6.6"
+    "serialize-javascript": "^7.0.5",
+    "source-map-js": "^1.2.2"
   }
 }
