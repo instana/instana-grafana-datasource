@@ -170,12 +170,8 @@ describe('Given a timeInterval', () => {
       let result = getDefaultChartGranularity(windowSize);
       expect(JSON.stringify(result)).toEqual(JSON.stringify(expected));
     });
-    it('should allow 5s, 1min, 5min, infrastructure rollup', () => {
+    it('should allow 1min, 5min, 1h infrastructure rollup (5s would exceed 600 datapoints)', () => {
       const expected = [
-        {
-          key: '5000',
-          label: '5s',
-        },
         {
           key: '60000',
           label: '1min',
@@ -192,10 +188,10 @@ describe('Given a timeInterval', () => {
       let result = getPossibleRollups(timeFilter);
       expect(JSON.stringify(result)).toEqual(JSON.stringify(expected));
     });
-    it('should default to 5s infrastructure rollup', () => {
+    it('should default to 1min infrastructure rollup', () => {
       const expected = {
-        key: '5000', // 1s
-        label: '5s',
+        key: '60000',
+        label: '1min',
       };
       let result = getDefaultMetricRollupDuration(timeFilter);
       expect(JSON.stringify(result)).toEqual(JSON.stringify(expected));

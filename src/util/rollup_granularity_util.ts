@@ -5,7 +5,7 @@ import { getWindowSize } from './time_util';
 import rollups from '../lists/rollups';
 
 const MAX_DATAPOINTS_ANALYZE = 600;
-const MAX_DATAPOINTS_INFRASTRUCTURE = 800;
+const MAX_DATAPOINTS_INFRASTRUCTURE = 600;
 const UI_DATAPOINTS_ANALYZE = 80;
 
 function currentTime() {
