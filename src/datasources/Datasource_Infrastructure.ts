@@ -225,7 +225,7 @@ export class DataSourceInfrastructure {
     if (plugin) {
       params.append('plugin', plugin);
     }
-    params.append('size', '100');
+    params.append('size', '20000');
     params.append('windowSize', '300000');
     params.append('to', Date.now().toString());
     params.append('offline', this.instanaOptions.showOffline ? 'true' : 'false');
@@ -511,7 +511,7 @@ export class DataSourceInfrastructure {
     const fetchSnapshotContextsUrl =
       `/api/infrastructure-monitoring/snapshots` +
       `?plugin=${target.entityType.key}` +
-      `&size=100` +
+      `&size=20000` +
       `&windowSize=${atLeastGranularity(windowSize, rollup)}` +
       `&to=${timeFilter.to}` +
       `&offline=${this.instanaOptions.showOffline}`;
