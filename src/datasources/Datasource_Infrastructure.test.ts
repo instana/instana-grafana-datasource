@@ -195,7 +195,7 @@ describe('Given an infrastructure datasource', () => {
         if (
           endpoint ===
           `/api/infrastructure-monitoring/snapshots?plugin=${target.entityType.key}` +
-            `&size=100` +
+            `&size=20000` +
             `&windowSize=${atLeastGranularity(windowSize, rollup)}` +
             `&to=${timeFilter.to}&offline=${instanaOptions.showOffline}`
         ) {
