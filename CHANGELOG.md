@@ -2,6 +2,7 @@
 
 ## 5.2.1 - 2026-12-02
 - Fix: Fixed the rollup not staying consistent when zooming in and out in the Infrastructure built-in and custom metric categories.
+- Fix: Lowered the maximum datapoints per Infrastructure metrics request from 800 to 600, matching the limit accepted by Instana. Rollups that would exceed it (e.g. 1min for 11h or 12h ranges) are no longer offered, which avoids the "rollup in relation to the windowSize provides too many values" 400 error.
 
 ## 5.2.0 - 2026-09-08
 - New Feature: Added Instana Events query support as a new metric category.
